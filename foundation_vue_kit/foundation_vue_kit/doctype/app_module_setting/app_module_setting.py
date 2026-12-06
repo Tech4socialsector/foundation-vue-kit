@@ -22,14 +22,16 @@ class AppModuleSetting(Document):
 					frappe.throw(_("Row {0}: choose the DocType this item opens.").format(row.idx))
 				if row.child and not has_parent_above:
 					frappe.throw(
-						_("Row {0}: a child item is shown indented under the Link or Section Break above it, but there's nothing above it yet.").format(
-							row.idx
-						)
+						_(
+							"Row {0}: a child item is shown indented under the Link or Section Break above it, but there's nothing above it yet."
+						).format(row.idx)
 					)
 				has_parent_above = True
 			elif kind == "Page":
 				if not (row.route or "").strip() or not (row.label or "").strip():
-					frappe.throw(_("Row {0}: a Page needs a label and the route of the page it opens.").format(row.idx))
+					frappe.throw(
+						_("Row {0}: a Page needs a label and the route of the page it opens.").format(row.idx)
+					)
 				if row.child:
 					frappe.throw(_("Row {0}: only a Link can be a child item.").format(row.idx))
 				has_parent_above = True
