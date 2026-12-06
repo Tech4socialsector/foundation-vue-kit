@@ -1,0 +1,104 @@
+{
+ "actions": [],
+ "creation": "2026-11-17 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_branding",
+  "app_name",
+  "column_break_branding",
+  "app_logo",
+  "app_logo_dark",
+  "section_break_login",
+  "login_page_style",
+  "column_break_login",
+  "login_headline",
+  "login_description"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_branding",
+   "fieldtype": "Section Break",
+   "label": "Branding"
+  },
+  {
+   "default": "Foundation Vue Kit",
+   "description": "Shown in the top bar, the sidebar header and the browser tab.",
+   "fieldname": "app_name",
+   "fieldtype": "Data",
+   "label": "App Name"
+  },
+  {
+   "fieldname": "column_break_branding",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "app_logo",
+   "fieldtype": "Attach Image",
+   "label": "App Logo"
+  },
+  {
+   "description": "Used in the dark theme. Falls back to App Logo.",
+   "fieldname": "app_logo_dark",
+   "fieldtype": "Attach Image",
+   "label": "App Logo (Dark)"
+  },
+  {
+   "fieldname": "section_break_login",
+   "fieldtype": "Section Break",
+   "label": "Login Page"
+  },
+  {
+   "default": "1 - Brand Panel with Preview Card",
+   "description": "Which of the 5 built-in login page designs the app shows at /login.",
+   "fieldname": "login_page_style",
+   "fieldtype": "Select",
+   "label": "Login Page Style",
+   "options": "1 - Brand Panel with Preview Card\n2 - Hero Panel with Dashboard Mockup\n3 - Centered Minimal Card\n4 - Dark SSO Screen\n5 - Brand Panel with Stats",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_login",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Shared Vue 3 + frappe-ui base for Foundation apps.",
+   "description": "Shown as the headline on the login page (styles that show one).",
+   "fieldname": "login_headline",
+   "fieldtype": "Small Text",
+   "label": "Login Headline"
+  },
+  {
+   "default": "Build once, reuse the layout and generic record screens across every app on this base.",
+   "description": "Shown as supporting text below the headline (styles that show one).",
+   "fieldname": "login_description",
+   "fieldtype": "Small Text",
+   "label": "Login Description"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Foundation Vue Kit",
+ "name": "App Setting",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
