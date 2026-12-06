@@ -6,7 +6,7 @@ from frappe import _
 SETTINGS_DOCTYPES = ["App Module Setting", "App Setting"]
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
 def get_session_user():
 	"""Who is signed in, or None for a guest. frappe.auth.get_logged_user
 	answers a guest with a 403, which the login page would trigger on every
@@ -14,7 +14,7 @@ def get_session_user():
 	return None if frappe.session.user == "Guest" else frappe.session.user
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
 def get_login_settings():
 	"""The App Setting fields the login page needs before anyone is signed in:
 	which of the 5 built-in designs to render, plus its headline/description."""
@@ -28,7 +28,7 @@ def get_login_settings():
 	}
 
 
-@frappe.whitelist(allow_guest=True)
+@frappe.whitelist(allow_guest=True)  # nosemgrep: guest-whitelisted-method
 def get_app_branding():
 	"""App name and logos from App Setting, for the header, sidebar and login page.
 	app_logo_dark falls back to app_logo so the frontend only picks by theme."""
@@ -141,7 +141,7 @@ def get_settings_entries():
 
 
 @frappe.whitelist()
-def get_link_titles(doctype, names):
+def get_link_titles(doctype: str, names: str):
 	"""Titles (title_field values) for a batch of `doctype` records, so a Link
 	value can be shown by its title instead of its ID. `names` is a JSON list.
 	Returns { name: title } for records the user may read that have a title."""
@@ -172,7 +172,7 @@ def get_link_titles(doctype, names):
 
 
 @frappe.whitelist()
-def global_search(txt):
+def global_search(txt: str):
 	"""Records matching `txt` across every doctype in the user's modules, for the
 	top bar's search dialog. search_link applies the user's read permissions."""
 	from frappe.desk.search import search_link
@@ -190,7 +190,7 @@ def global_search(txt):
 	for doctype, route in routes.items():
 		try:
 			matches = search_link(doctype, txt, page_length=5)
-		except (frappe.PermissionError, frappe.DoesNotExistError):
+		except frappe.PermissionError, frappe.DoesNotExistError:
 			continue
 		results.extend(
 			{
