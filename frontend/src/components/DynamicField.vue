@@ -1,250 +1,305 @@
 <template>
-  <template v-if="isVisible">
-    <TableMultiSelectField
-      v-if="controlType === 'table-multiselect'"
-      :field="effField"
-      :disabled="isReadOnly"
-      :model-value="modelValue"
-      @update:model-value="emit('update:modelValue', $event)"
-    />
+	<template v-if="isVisible">
+		<TableMultiSelectField
+			v-if="controlType === 'table-multiselect'"
+			:field="effField"
+			:disabled="isReadOnly"
+			:model-value="modelValue"
+			@update:model-value="emit('update:modelValue', $event)"
+		/>
 
-    <div v-else-if="controlType === 'attach'">
-      <FormLabel :label="field.label" :required="isRequired" class="mb-1.5" />
-      <div v-if="modelValue" class="flex items-center gap-3 rounded-lg border border-outline-gray-2 p-2">
-        <img v-if="isImageField" :src="safeFileUrl" alt="" class="h-20 w-28 flex-shrink-0 rounded object-cover" />
-        <span v-else class="lucide-paperclip size-4 flex-shrink-0 text-ink-gray-5" aria-hidden="true" />
-        <a :href="safeFileUrl" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate text-sm text-ink-gray-7 hover:underline">
-          {{ fileName }}
-        </a>
-        <Button
-          v-if="!isReadOnly"
-          variant="ghost"
-          icon="lucide-x"
-          tooltip="Remove file"
-          aria-label="Remove file"
-          @click="emit('update:modelValue', null)"
-        />
-      </div>
-      <FileUploader
-        v-else-if="!isReadOnly"
-        :file-types="isImageField ? 'image/*' : undefined"
-        :doctype="doctype || undefined"
-        :docname="docname || undefined"
-        @success="(file) => emit('update:modelValue', file.file_url)"
-      >
-        <template #default="{ uploading, progress, openFileSelector, error }">
-          <Button variant="outline" icon-left="lucide-paperclip" :loading="uploading" @click="openFileSelector">
-            {{ uploading ? `Uploading ${progress}%` : isImageField ? 'Attach Image' : 'Attach File' }}
-          </Button>
-          <ErrorMessage class="mt-1.5" :message="error" />
-        </template>
-      </FileUploader>
-      <p v-else class="text-sm text-ink-gray-5">No file attached</p>
-      <p v-if="field.description" class="mt-1.5 whitespace-pre-line text-p-xs text-ink-gray-5">{{ field.description }}</p>
-    </div>
+		<div v-else-if="controlType === 'attach'">
+			<FormLabel :label="field.label" :required="isRequired" class="mb-1.5" />
+			<div
+				v-if="modelValue"
+				class="flex items-center gap-3 rounded-lg border border-outline-gray-2 p-2"
+			>
+				<img
+					v-if="isImageField"
+					:src="safeFileUrl"
+					alt=""
+					class="h-20 w-28 flex-shrink-0 rounded object-cover"
+				/>
+				<span
+					v-else
+					class="lucide-paperclip size-4 flex-shrink-0 text-ink-gray-5"
+					aria-hidden="true"
+				/>
+				<a
+					:href="safeFileUrl"
+					target="_blank"
+					rel="noopener"
+					class="min-w-0 flex-1 truncate text-sm text-ink-gray-7 hover:underline"
+				>
+					{{ fileName }}
+				</a>
+				<Button
+					v-if="!isReadOnly"
+					variant="ghost"
+					icon="lucide-x"
+					tooltip="Remove file"
+					aria-label="Remove file"
+					@click="emit('update:modelValue', null)"
+				/>
+			</div>
+			<FileUploader
+				v-else-if="!isReadOnly"
+				:file-types="isImageField ? 'image/*' : undefined"
+				:doctype="doctype || undefined"
+				:docname="docname || undefined"
+				@success="(file) => emit('update:modelValue', file.file_url)"
+			>
+				<template #default="{ uploading, progress, openFileSelector, error }">
+					<Button
+						variant="outline"
+						icon-left="lucide-paperclip"
+						:loading="uploading"
+						@click="openFileSelector"
+					>
+						{{
+							uploading
+								? `Uploading ${progress}%`
+								: isImageField
+								? "Attach Image"
+								: "Attach File"
+						}}
+					</Button>
+					<ErrorMessage class="mt-1.5" :message="error" />
+				</template>
+			</FileUploader>
+			<p v-else class="text-sm text-ink-gray-5">No file attached</p>
+			<p
+				v-if="field.description"
+				class="mt-1.5 whitespace-pre-line text-p-xs text-ink-gray-5"
+			>
+				{{ field.description }}
+			</p>
+		</div>
 
-    <!-- Keyed by the target doctype: a Dynamic Link's can change. -->
-    <LinkField
-      v-else-if="controlType === 'link' && linkField.options"
-      :key="linkField.options"
-      :field="linkField"
-      :filters="linkFilters"
-      :disabled="isReadOnly"
-      :model-value="modelValue"
-      @update:model-value="emit('update:modelValue', $event)"
-    />
-    <FormControl
-      v-else-if="controlType === 'link'"
-      type="text"
-      :label="field.label"
-      :required="isRequired"
-      disabled
-      placeholder="Pick the document type first"
-      :model-value="modelValue"
-    />
+		<!-- Keyed by the target doctype: a Dynamic Link's can change. -->
+		<LinkField
+			v-else-if="controlType === 'link' && linkField.options"
+			:key="linkField.options"
+			:field="linkField"
+			:filters="linkFilters"
+			:disabled="isReadOnly"
+			:model-value="modelValue"
+			@update:model-value="emit('update:modelValue', $event)"
+		/>
+		<FormControl
+			v-else-if="controlType === 'link'"
+			type="text"
+			:label="field.label"
+			:required="isRequired"
+			disabled
+			placeholder="Pick the document type first"
+			:model-value="modelValue"
+		/>
 
-    <FormControl
-      v-else-if="controlType === 'checkbox'"
-      type="checkbox"
-      :label="field.label"
-      :description="field.description"
-      :disabled="isReadOnly"
-      :model-value="!!modelValue"
-      @update:model-value="emit('update:modelValue', $event ? 1 : 0)"
-    />
+		<FormControl
+			v-else-if="controlType === 'checkbox'"
+			type="checkbox"
+			:label="field.label"
+			:description="field.description"
+			:disabled="isReadOnly"
+			:model-value="!!modelValue"
+			@update:model-value="emit('update:modelValue', $event ? 1 : 0)"
+		/>
 
-    <!-- Every other fieldtype maps onto one FormControl type. Format errors
+		<!-- Every other fieldtype maps onto one FormControl type. Format errors
     (email, phone...) show once the field has been left at least once. -->
-    <div v-else @focusout="touched = true">
-      <FormControl
-        :type="controlType"
-        :label="field.label"
-        :description="field.description"
-        :required="isRequired"
-        :disabled="isReadOnly"
-        :options="controlType === 'select' || controlType === 'combobox' ? selectOptions : undefined"
-        :error="touched ? validationError : ''"
-        :model-value="displayValue"
-        @update:model-value="onInput"
-      />
-    </div>
-  </template>
+		<div v-else @focusout="touched = true">
+			<FormControl
+				:type="controlType"
+				:label="field.label"
+				:description="field.description"
+				:required="isRequired"
+				:disabled="isReadOnly"
+				:options="
+					controlType === 'select' || controlType === 'combobox'
+						? selectOptions
+						: undefined
+				"
+				:error="touched ? validationError : ''"
+				:model-value="displayValue"
+				@update:model-value="onInput"
+			/>
+		</div>
+	</template>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { Button, ErrorMessage, FileUploader, FormControl, FormLabel } from 'frappe-ui'
-import LinkField from '@/components/LinkField.vue'
-import TableMultiSelectField from '@/components/TableMultiSelectField.vue'
-import { getValidatorForField } from '@/utils/validation'
-import { evaluateDependsOn } from '@/utils/dependsOn'
+import { computed, ref } from "vue";
+import { Button, ErrorMessage, FileUploader, FormControl, FormLabel } from "frappe-ui";
+import LinkField from "@/components/LinkField.vue";
+import TableMultiSelectField from "@/components/TableMultiSelectField.vue";
+import { getValidatorForField } from "@/utils/validation";
+import { evaluateDependsOn } from "@/utils/dependsOn";
 
 const props = defineProps({
-  field: { type: Object, required: true },
-  modelValue: { default: null },
-  // The document the field belongs to - attachments are linked to it.
-  doctype: { type: String, default: null },
-  docname: { type: String, default: null },
-  // The other values on the same document/row: read by depends_on,
-  // mandatory_depends_on, link_filters and Dynamic Link.
-  siblingValues: { type: Object, default: () => ({}) },
-  // For a field in a child-table row: the parent form's values (`parent` in
-  // depends_on / link_filters, as in desk).
-  parentValues: { type: Object, default: () => ({}) },
-  // The whole row/form is being viewed, not edited.
-  readOnly: { type: Boolean, default: false },
-})
-const emit = defineEmits(['update:modelValue'])
+	field: { type: Object, required: true },
+	modelValue: { default: null },
+	// The document the field belongs to - attachments are linked to it.
+	doctype: { type: String, default: null },
+	docname: { type: String, default: null },
+	// The other values on the same document/row: read by depends_on,
+	// mandatory_depends_on, link_filters and Dynamic Link.
+	siblingValues: { type: Object, default: () => ({}) },
+	// For a field in a child-table row: the parent form's values (`parent` in
+	// depends_on / link_filters, as in desk).
+	parentValues: { type: Object, default: () => ({}) },
+	// The whole row/form is being viewed, not edited.
+	readOnly: { type: Boolean, default: false },
+});
+const emit = defineEmits(["update:modelValue"]);
 
-const isVisible = computed(() => evaluateDependsOn(props.field.depends_on, props.siblingValues, props.parentValues))
+const isVisible = computed(() =>
+	evaluateDependsOn(props.field.depends_on, props.siblingValues, props.parentValues)
+);
 const isRequired = computed(
-  () =>
-    !!props.field.reqd ||
-    (!!props.field.mandatory_depends_on &&
-      evaluateDependsOn(props.field.mandatory_depends_on, props.siblingValues, props.parentValues)),
-)
-const effField = computed(() => ({ ...props.field, reqd: isRequired.value ? 1 : 0 }))
-const isReadOnly = computed(() => !!props.field.read_only || props.readOnly)
+	() =>
+		!!props.field.reqd ||
+		(!!props.field.mandatory_depends_on &&
+			evaluateDependsOn(
+				props.field.mandatory_depends_on,
+				props.siblingValues,
+				props.parentValues
+			))
+);
+const effField = computed(() => ({ ...props.field, reqd: isRequired.value ? 1 : 0 }));
+const isReadOnly = computed(() => !!props.field.read_only || props.readOnly);
 
-const NUMBER_FIELDTYPES = new Set(['Int', 'Long Int', 'Float', 'Currency', 'Percent'])
+const NUMBER_FIELDTYPES = new Set(["Int", "Long Int", "Float", "Currency", "Percent"]);
 
 const controlType = computed(() => {
-  switch (props.field.fieldtype) {
-    case 'Select':
-      return 'select'
-    case 'Autocomplete':
-      return 'combobox'
-    case 'Check':
-      return 'checkbox'
-    case 'Small Text':
-    case 'Text':
-    case 'Long Text':
-    case 'Code':
-    case 'JSON':
-    case 'Markdown Editor':
-    case 'Text Editor':
-    case 'HTML Editor':
-      return 'textarea'
-    case 'Int':
-    case 'Long Int':
-    case 'Float':
-    case 'Currency':
-    case 'Percent':
-      return 'number'
-    case 'Date':
-      return 'date'
-    case 'Datetime':
-      return 'datetime'
-    case 'Time':
-      return 'time'
-    case 'Password':
-      return 'password'
-    case 'Phone':
-      return 'tel'
-    case 'Attach':
-    case 'Attach Image':
-      return 'attach'
-    case 'Table MultiSelect':
-      return 'table-multiselect'
-    case 'Link':
-    case 'Dynamic Link':
-      return 'link'
-    default:
-      return 'text'
-  }
-})
+	switch (props.field.fieldtype) {
+		case "Select":
+			return "select";
+		case "Autocomplete":
+			return "combobox";
+		case "Check":
+			return "checkbox";
+		case "Small Text":
+		case "Text":
+		case "Long Text":
+		case "Code":
+		case "JSON":
+		case "Markdown Editor":
+		case "Text Editor":
+		case "HTML Editor":
+			return "textarea";
+		case "Int":
+		case "Long Int":
+		case "Float":
+		case "Currency":
+		case "Percent":
+			return "number";
+		case "Date":
+			return "date";
+		case "Datetime":
+			return "datetime";
+		case "Time":
+			return "time";
+		case "Password":
+			return "password";
+		case "Phone":
+			return "tel";
+		case "Attach":
+		case "Attach Image":
+			return "attach";
+		case "Table MultiSelect":
+			return "table-multiselect";
+		case "Link":
+		case "Dynamic Link":
+			return "link";
+		default:
+			return "text";
+	}
+});
 
 // Every Select gets a blank entry, so a picked value can always be cleared
 // (a required field still can't be saved empty).
 const selectOptions = computed(() => {
-  const opts = (props.field.options || '')
-    .split('\n')
-    .map((v) => v.trim())
-    .filter(Boolean)
-    .map((v) => ({ label: v, value: v }))
-  return [{ label: 'Select option', value: '' }, ...opts]
-})
+	const opts = (props.field.options || "")
+		.split("\n")
+		.map((v) => v.trim())
+		.filter(Boolean)
+		.map((v) => ({ label: v, value: v }));
+	return [{ label: "Select option", value: "" }, ...opts];
+});
 
 // The pickers want '' rather than null for "no value".
-const displayValue = computed(() => props.modelValue ?? (controlType.value === 'select' ? '' : props.modelValue))
+const displayValue = computed(
+	() => props.modelValue ?? (controlType.value === "select" ? "" : props.modelValue)
+);
 
 function onInput(value) {
-  if (NUMBER_FIELDTYPES.has(props.field.fieldtype)) {
-    if (value === '' || value == null) return emit('update:modelValue', null)
-    const number = props.field.fieldtype === 'Int' || props.field.fieldtype === 'Long Int' ? parseInt(value, 10) : parseFloat(value)
-    return emit('update:modelValue', Number.isNaN(number) ? null : number)
-  }
-  emit('update:modelValue', value === '' && ['date', 'datetime', 'time'].includes(controlType.value) ? null : value)
+	if (NUMBER_FIELDTYPES.has(props.field.fieldtype)) {
+		if (value === "" || value == null) return emit("update:modelValue", null);
+		const number =
+			props.field.fieldtype === "Int" || props.field.fieldtype === "Long Int"
+				? parseInt(value, 10)
+				: parseFloat(value);
+		return emit("update:modelValue", Number.isNaN(number) ? null : number);
+	}
+	emit(
+		"update:modelValue",
+		value === "" && ["date", "datetime", "time"].includes(controlType.value) ? null : value
+	);
 }
 
 // Dynamic Link's `options` names a sibling field holding the target doctype;
 // LinkField only ever sees a plain Link with that doctype resolved.
 const linkField = computed(() =>
-  props.field.fieldtype === 'Dynamic Link'
-    ? { ...effField.value, options: props.siblingValues[props.field.options] }
-    : effField.value,
-)
+	props.field.fieldtype === "Dynamic Link"
+		? { ...effField.value, options: props.siblingValues[props.field.options] }
+		: effField.value
+);
 
 // link_filters (set in the DocType editor's Link "Filters") is a JSON list of
 // [doctype, fieldname, operator, value] tuples, where value may be
 // "eval:doc.<field>" (a sibling field) or "eval:parent.<field>" (the parent
 // form, from a child row).
 const linkFilters = computed(() => {
-  if (!props.field.link_filters) return {}
-  let tuples
-  try {
-    tuples = JSON.parse(props.field.link_filters)
-  } catch {
-    return {}
-  }
-  const result = {}
-  for (const [, fieldname, operator, rawValue] of tuples) {
-    let value = rawValue
-    if (typeof value === 'string' && value.startsWith('eval:doc.')) {
-      value = props.siblingValues[value.slice('eval:doc.'.length)]
-    } else if (typeof value === 'string' && value.startsWith('eval:parent.')) {
-      value = props.parentValues?.[value.slice('eval:parent.'.length)]
-    }
-    result[fieldname] = operator === '=' ? value : [operator, value]
-  }
-  return result
-})
+	if (!props.field.link_filters) return {};
+	let tuples;
+	try {
+		tuples = JSON.parse(props.field.link_filters);
+	} catch {
+		return {};
+	}
+	const result = {};
+	for (const [, fieldname, operator, rawValue] of tuples) {
+		let value = rawValue;
+		if (typeof value === "string" && value.startsWith("eval:doc.")) {
+			value = props.siblingValues[value.slice("eval:doc.".length)];
+		} else if (typeof value === "string" && value.startsWith("eval:parent.")) {
+			value = props.parentValues?.[value.slice("eval:parent.".length)];
+		}
+		result[fieldname] = operator === "=" ? value : [operator, value];
+	}
+	return result;
+});
 
-const isImageField = computed(() => props.field.fieldtype === 'Attach Image')
+const isImageField = computed(() => props.field.fieldtype === "Attach Image");
 // Only a stored file or a web address may become a link.
 const safeFileUrl = computed(() =>
-  /^(\/files\/|\/private\/files\/|https?:\/\/)/.test(String(props.modelValue || '')) ? props.modelValue : '#',
-)
+	/^(\/files\/|\/private\/files\/|https?:\/\/)/.test(String(props.modelValue || ""))
+		? props.modelValue
+		: "#"
+);
 const fileName = computed(() => {
-  const last = String(props.modelValue || '').split('/').pop()
-  try {
-    return decodeURIComponent(last)
-  } catch {
-    return last
-  }
-})
+	const last = String(props.modelValue || "")
+		.split("/")
+		.pop();
+	try {
+		return decodeURIComponent(last);
+	} catch {
+		return last;
+	}
+});
 
-const validator = getValidatorForField(props.field)
-const touched = ref(false)
-const validationError = computed(() => (validator ? validator(props.modelValue) : ''))
+const validator = getValidatorForField(props.field);
+const touched = ref(false);
+const validationError = computed(() => (validator ? validator(props.modelValue) : ""));
 </script>

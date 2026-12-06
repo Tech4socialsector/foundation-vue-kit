@@ -18,7 +18,9 @@ def get_session_user():
 def get_login_settings():
 	"""The App Setting fields the login page needs before anyone is signed in:
 	which of the 5 built-in designs to render, plus its headline/description."""
-	style = frappe.db.get_single_value("App Setting", "login_page_style") or "1 - Brand Panel with Preview Card"
+	style = (
+		frappe.db.get_single_value("App Setting", "login_page_style") or "1 - Brand Panel with Preview Card"
+	)
 	return {
 		"login_page_style": int(style.split(" ", 1)[0]),
 		"login_headline": frappe.db.get_single_value("App Setting", "login_headline"),
@@ -160,11 +162,7 @@ def get_link_titles(doctype, names):
 			filters={"name": ["in", names]},
 			fields=["name", title_field, "parenttype", "parent"],
 		)
-		rows = [
-			r
-			for r in rows
-			if r.parenttype and frappe.has_permission(r.parenttype, "read", doc=r.parent)
-		]
+		rows = [r for r in rows if r.parenttype and frappe.has_permission(r.parenttype, "read", doc=r.parent)]
 	else:
 		if not frappe.has_permission(doctype, "read"):
 			return {}
