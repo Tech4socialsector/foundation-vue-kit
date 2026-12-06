@@ -1,0 +1,48 @@
+import { computed } from 'vue'
+import { session, logoutResource } from '@/data/session'
+import { settingsEntriesResource } from '@/data/settingsEntries'
+
+// The account menu shared by the top bar's ProfileMenu and the sidebar header,
+// in frappe-ui's Dropdown option shape. Takes the router so navigation stays in the app.
+export function useAccountMenu(router) {
+  // The first settings doctype the user may manage (App Module Setting), opened through the generic list page.
+  const moduleSettingsRoute = computed(() => {
+    const entry = (settingsEntriesResource.data || []).find((e) => !e.is_single)
+    return entry ? { name: 'DoctypeList', params: { doctypeRoute: entry.route } } : null
+  })
+
+  return computed(() => [
+    {
+      key: 'me',
+      group: session.full_name || session.user || '',
+      options: [
+        moduleSettingsRoute.value && {
+          label: 'Module Settings',
+          icon: 'lucide-layout-list',
+          onClick: () => router.push(moduleSettingsRoute.value),
+        },
+        { label: 'App Settings', icon: 'lucide-settings', onClick: () => router.push({ name: 'AppSettings' }) },
+        { label: 'Switch to Desk', icon: 'lucide-layout-grid', onClick: () => window.open('/app', '_self') },
+      ].filter(Boolean),
+    },
+    {
+      key: 'app',
+      group: 'App',
+      hideLabel: true,
+      options: [
+        { label: 'Refresh', icon: 'lucide-rotate-cw', onClick: () => window.location.reload() },
+        {
+          label: 'Help',
+          icon: 'lucide-circle-help',
+          onClick: () => window.open('https://docs.frappe.io/framework', '_blank', 'noopener'),
+        },
+      ],
+    },
+    {
+      key: 'account',
+      group: 'Account',
+      hideLabel: true,
+      options: [{ label: 'Logout', icon: 'lucide-log-out', onClick: () => logoutResource.submit().catch(() => {}) }],
+    },
+  ])
+}
