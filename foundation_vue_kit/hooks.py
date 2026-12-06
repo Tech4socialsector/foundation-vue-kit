@@ -74,6 +74,14 @@ app_license = "mit"
 # 	"Role": "home_page"
 # }
 
+# SPA routing
+# -----------
+# The Vue app is served from the site root, landing on /home. Its other
+# client-side routes (/login, /<doctype>, ...) are claimed by SpaPage; the bare
+# root goes to /home.
+page_renderer = ["foundation_vue_kit.spa.SpaPage"]
+website_redirects = [{"source": "/", "target": "/home"}]
+
 # Generators
 # ----------
 
