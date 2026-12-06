@@ -1,0 +1,58 @@
+name: Setup bench
+description: Install frappe-bench, this app and a test site with the frontend built.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.14'
+
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24
+        check-latest: true
+
+    - name: Cache pip
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/pyproject.toml') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Cache npm
+      uses: actions/cache@v4
+      with:
+        path: ~/.npm
+        key: ${{ runner.os }}-npm-${{ hashFiles('frontend/package-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-npm-
+
+    - name: Install MariaDB client
+      shell: bash
+      run: |
+        sudo apt update
+        sudo apt-get install -y mariadb-client
+
+    - name: Init bench
+      shell: bash
+      run: |
+        pip install frappe-bench
+        bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+        cd ~/frappe-bench
+        bench set-config -g redis_cache redis://127.0.0.1:13000
+        bench set-config -g redis_queue redis://127.0.0.1:11000
+        bench set-config -g redis_socketio redis://127.0.0.1:13000
+
+    - name: Install app and site
+      shell: bash
+      working-directory: /home/runner/frappe-bench
+      env:
+        CI: 'Yes'
+      run: |
+        bench get-app foundation_vue_kit "$GITHUB_WORKSPACE"
+        bench setup requirements --dev
+        bench new-site --db-root-password root --admin-password admin test_site
+        bench --site test_site install-app foundation_vue_kit
+        bench build --app foundation_vue_kit
