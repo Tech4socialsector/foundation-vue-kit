@@ -58,5 +58,3 @@ jspm_packages/
 foundation_vue_kit/public/frontend/
 foundation_vue_kit/www/home.html
 node_modules/
-e2e/playwright-report/
-e2e/test-results/
