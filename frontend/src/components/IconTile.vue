@@ -11,7 +11,9 @@
 		>
 			<LucideIcon :name="icon" class="h-7 w-7 sm:h-8 sm:w-8 [stroke-width:1.75]" />
 		</span>
-		<span class="line-clamp-2 text-sm font-medium leading-snug text-ink-gray-8">{{ label }}</span>
+		<span class="line-clamp-2 text-sm font-medium leading-snug text-ink-gray-8">{{
+			label
+		}}</span>
 		<span v-if="hint" class="-mt-2 text-xs text-ink-gray-5">{{ hint }}</span>
 	</component>
 </template>

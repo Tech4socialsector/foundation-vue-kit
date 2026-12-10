@@ -99,7 +99,9 @@ async function load() {
 watch(() => [props.name, candidates.value.length], load, { immediate: true });
 
 const visible = computed(() =>
-	candidates.value.filter((c) => results.value[c.key]).map((c) => ({ ...c, ...results.value[c.key] }))
+	candidates.value
+		.filter((c) => results.value[c.key])
+		.map((c) => ({ ...c, ...results.value[c.key] }))
 );
 
 // Both open the other doctype with this record's link field filled in: the

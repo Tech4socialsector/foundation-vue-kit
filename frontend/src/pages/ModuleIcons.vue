@@ -1,6 +1,9 @@
 <template>
 	<AppLayout no-sidebar>
-		<div v-if="modulesResource.loading && !modulesResource.data" class="grid grid-cols-3 gap-4">
+		<div
+			v-if="modulesResource.loading && !modulesResource.data"
+			class="grid grid-cols-3 gap-4"
+		>
 			<Skeleton v-for="i in 4" :key="i" class="h-24 rounded-2xl" />
 		</div>
 		<div v-else-if="!mod" class="py-12 text-center text-sm text-ink-gray-5">
@@ -9,35 +12,36 @@
 		</div>
 		<template v-else>
 			<div class="mx-auto max-w-5xl">
-			<div class="mb-6 flex items-center gap-3 border-b border-outline-gray-1 pb-4">
-				<RouterLink
-					:to="{ name: 'Home' }"
-					class="flex h-9 w-9 items-center justify-center rounded-lg border border-outline-gray-1 text-ink-gray-7 transition hover:bg-surface-gray-2 focus-visible:ring-2 focus-visible:ring-outline-gray-4"
-					aria-label="Back to Home"
-				>
-					<LucideIcon name="arrow-left" class="h-4 w-4" />
-				</RouterLink>
-				<div>
-					<h1 class="text-lg font-semibold text-ink-gray-9">{{ mod.label }}</h1>
-					<p class="text-sm text-ink-gray-6">
-						{{ mod.description || "Choose a form to open" }} · {{ tiles.length }} {{ tiles.length === 1 ? 'item' : 'items' }}
-					</p>
+				<div class="mb-6 flex items-center gap-3 border-b border-outline-gray-1 pb-4">
+					<RouterLink
+						:to="{ name: 'Home' }"
+						class="flex h-9 w-9 items-center justify-center rounded-lg border border-outline-gray-1 text-ink-gray-7 transition hover:bg-surface-gray-2 focus-visible:ring-2 focus-visible:ring-outline-gray-4"
+						aria-label="Back to Home"
+					>
+						<LucideIcon name="arrow-left" class="h-4 w-4" />
+					</RouterLink>
+					<div>
+						<h1 class="text-lg font-semibold text-ink-gray-9">{{ mod.label }}</h1>
+						<p class="text-sm text-ink-gray-6">
+							{{ mod.description || "Choose a form to open" }} · {{ tiles.length }}
+							{{ tiles.length === 1 ? "item" : "items" }}
+						</p>
+					</div>
 				</div>
-			</div>
-			<div
-				v-if="tiles.length"
-				class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5"
-			>
-				<IconTile
-					v-for="tile in tiles"
-					:key="tile.key"
-					:icon="tile.icon"
-					:label="tile.label"
-					:to="tile.to"
-					:tint="tint"
-				/>
-			</div>
-			<p v-else class="text-sm text-ink-gray-5">Nothing here for you yet.</p>
+				<div
+					v-if="tiles.length"
+					class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5"
+				>
+					<IconTile
+						v-for="tile in tiles"
+						:key="tile.key"
+						:icon="tile.icon"
+						:label="tile.label"
+						:to="tile.to"
+						:tint="tint"
+					/>
+				</div>
+				<p v-else class="text-sm text-ink-gray-5">Nothing here for you yet.</p>
 			</div>
 		</template>
 	</AppLayout>
@@ -55,9 +59,7 @@ import { setPageTitle } from "@/data/pageTitle";
 
 const route = useRoute();
 const mod = computed(() =>
-	(modulesResource.data || []).find(
-		(m) => (m.name || m.label) === route.params.moduleName
-	)
+	(modulesResource.data || []).find((m) => (m.name || m.label) === route.params.moduleName)
 );
 watchEffect(() => setPageTitle(mod.value?.label || "Home"));
 
@@ -83,7 +85,7 @@ const tiles = computed(() =>
 						label: i.label || i.doctype_name,
 						icon: i.icon || mod.value.icon,
 						to: { name: "DoctypeList", params: { doctypeRoute: i.route } },
-					}
+				  }
 		)
 );
 </script>

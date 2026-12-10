@@ -403,7 +403,8 @@ watch(
 	(current) => {
 		if (!loaded.value) return;
 		fields.value.forEach((field, i) => {
-			if (current[i] !== lastSeen[field.fieldname]) handleChange(field.fieldname, current[i]);
+			if (current[i] !== lastSeen[field.fieldname])
+				handleChange(field.fieldname, current[i]);
 		});
 	}
 );

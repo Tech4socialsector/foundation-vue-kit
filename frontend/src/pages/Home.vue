@@ -22,7 +22,9 @@
 		<!-- App Setting > Home Layout = Desktop icons: one icon per module. -->
 		<div v-else-if="iconLayout" class="mx-auto max-w-5xl">
 			<h2 class="mb-3 text-sm font-medium text-ink-gray-6">Your modules</h2>
-			<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
+			<div
+				class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5"
+			>
 				<IconTile
 					v-for="card in iconCards"
 					:key="card.key"
@@ -176,19 +178,25 @@ const cards = computed(() =>
 const iconLayout = computed(() =>
 	["Desktop icons", "Desktop icons (drill-down)"].includes(brandingResource.data?.home_layout)
 );
-const drillDown = computed(() => brandingResource.data?.home_layout === "Desktop icons (drill-down)");
-const itemsLabel = (n) => `${n} ${n === 1 ? "item" : "items"}`
+const drillDown = computed(
+	() => brandingResource.data?.home_layout === "Desktop icons (drill-down)"
+);
+const itemsLabel = (n) => `${n} ${n === 1 ? "item" : "items"}`;
 const iconCards = computed(() =>
 	(modulesResource.data || []).map((mod) => ({
 		key: mod.name || mod.label,
 		label: mod.label,
 		icon: mod.icon,
-		hint: itemsLabel((mod.items || []).filter((i) => i.type === "Link" || i.type === "Page").length),
+		hint: itemsLabel(
+			(mod.items || []).filter((i) => i.type === "Link" || i.type === "Page").length
+		),
 		look: LOOKS[mod.color] || LOOKS.Blue,
 		open: () => {
 			if (!drillDown.value) return openModule(mod);
 			// A module that is just one Page (e.g. the Desk dashboard) opens directly instead of a one-icon screen.
-			const entries = (mod.items || []).filter((i) => i.type === "Link" || i.type === "Page");
+			const entries = (mod.items || []).filter(
+				(i) => i.type === "Link" || i.type === "Page"
+			);
 			if (entries.length === 1 && entries[0].type === "Page")
 				return openPath(router, `/${entries[0].route}`);
 			router.push({ name: "ModuleIcons", params: { moduleName: mod.name || mod.label } });
